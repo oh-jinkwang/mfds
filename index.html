@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>식품/위생용품/첨가물 기준 및 규격 검색</title>
+<style>
+  :root{ --bg:#FAFAF7; --ink:#14201E; --soft:#4B5854; --primary:#2F6F5E; --primary-dark:#204A3F; --accent-soft:#FBEBC8;
+         --border:#E3E0D6; --card:#fff; --danger:#B54545; --yellow:#FFF6D2; }
+  *{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  body{ margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"Malgun Gothic",sans-serif; font-size:13.5px; }
+  button{ font-family:inherit; }
+  .wrap{ max-width:780px; margin:0 auto; padding:28px 20px 80px; }
+  h1{ margin:0; font-size:27px; line-height:1.35; font-weight:800; letter-spacing:-.3px; }
+  .sub{ margin:10px 0 0; color:var(--soft); line-height:1.7; }
+  .secret{ user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  body.locked .row, body.locked .exact{ pointer-events:none; }
+
+  .row{ display:flex; gap:8px; margin-top:22px; }
+  #q{ flex:1; min-width:0; font-size:16px; font-family:inherit; padding:12px 14px; border:1.5px solid var(--border); border-radius:6px; background:var(--card); color:var(--ink); }
+  #q:focus{ outline:none; border-color:var(--primary); }
+  .btn{ border:none; background:var(--primary); color:#fff; font-size:14.5px; font-weight:700; padding:0 20px; border-radius:6px; cursor:pointer; white-space:nowrap; }
+  .btn:hover{ background:var(--primary-dark); }
+  .exact{ display:flex; align-items:center; gap:7px; margin-top:10px; font-weight:600; cursor:pointer; }
+  .exact input{ width:16px; height:16px; accent-color:var(--primary); }
+  .hint{ margin-top:6px; color:var(--soft); line-height:1.6; }
+
+  .msg{ margin-top:20px; padding:16px; border:1px dashed var(--border); border-radius:10px; color:var(--soft); text-align:center; line-height:1.6; }
+  .msg.err{ color:var(--danger); border-color:#E5B4B4; }
+  .sug{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:10px; }
+  .sug button{ border:1.5px solid var(--primary); background:#fff; color:var(--primary-dark); border-radius:999px; padding:7px 14px; font-weight:600; cursor:pointer; }
+
+  .banner{ margin-top:22px; padding:14px 16px; background:var(--accent-soft); border-radius:6px; color:#6B4A00; }
+  .banner .sum{ font-weight:600; margin-bottom:8px; line-height:1.55; }
+  .banner .note{ margin-bottom:8px; padding-bottom:8px; border-bottom:1px dashed rgba(107,74,0,.35); color:#8A4B00; }
+  .def .dt{ font-weight:700; color:var(--ink); margin-top:8px; }
+  .def .dx{ margin-top:2px; line-height:1.55; }
+
+  h2{ margin:26px 0 0; font-size:16.5px; font-weight:700; }
+  h2 span{ font-size:12px; font-weight:600; background:#EFEDE4; color:var(--soft); padding:2px 8px; border-radius:999px; }
+  .tw{ margin-top:12px; overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:#fff; }
+  table{ width:100%; border-collapse:collapse; min-width:680px; }
+  th{ text-align:left; background:#F1EFE6; color:var(--soft); padding:9px 10px; white-space:nowrap; }
+  td{ padding:9px 10px; border-top:1px solid var(--border); vertical-align:top; line-height:1.5; }
+  th:first-child, td:first-child{ min-width:10.5em; font-weight:600; word-break:keep-all; }
+  tr.sc{ background:var(--yellow); } tr.sc td{ border-top-color:#EEDD9A; }
+  .by{ display:inline-block; font-size:11px; font-weight:700; color:#7A5A00; background:#FCE79A; padding:2px 8px; border-radius:999px; }
+  .bn{ font-size:11px; color:var(--soft); }
+
+  .backdrop{ position:fixed; inset:0; background:rgba(15,23,42,.5); display:none; align-items:center; justify-content:center; z-index:50; padding:16px; }
+  .backdrop.show{ display:flex; }
+  .panel{ width:100%; max-width:340px; background:#fff; padding:22px; border-radius:14px; }
+  .panel-head{ display:flex; justify-content:space-between; align-items:center; }
+  .panel-head h3{ margin:0; font-size:17px; }
+  .x{ border:none; background:#F1F5F9; width:30px; height:30px; border-radius:50%; font-size:15px; cursor:pointer; color:var(--soft); }
+  #pwInput{ width:100%; margin-top:14px; font-size:18px; padding:12px; border:1.5px solid var(--border); border-radius:6px; }
+  #pwMsg{ margin-top:8px; color:var(--danger); }
+</style>
+</head>
+<body class="locked">
+<div class="wrap">
+  <h1>식품/위생용품/첨가물 기준 및 <span id="secret" class="secret">규</span>격 검색</h1>
+  <p class="sub">유형을 입력하면 정의, 관련기준, 규격을 검색합니다.<br>일부 단어만 입력해도 검색 가능 합니다.</p>
+
+  <div class="row">
+    <input type="text" id="q" placeholder="예: 두부, 아이스크림 (일부만 입력해도 검색됩니다)" autocomplete="off">
+    <button class="btn" id="go" type="button">찾기</button>
+  </div>
+  <label class="exact"><input type="checkbox" id="exact"> 정확히 일치하는 식품유형만 검색</label>
+  <div class="hint">체크박스를 켜면 입력한 단어와 정확히 같은 식품유형만 검색합니다. 꺼두면 입력한 단어가 포함된 모든 식품유형을 가나다순으로 보여줍니다.</div>
+
+  <div id="out"></div>
+</div>
+
+<div class="backdrop" id="pwBackdrop">
+  <div class="panel">
+    <div class="panel-head"><h3>비밀번호 5자리를 누르세요</h3><button class="x" id="pwClose" type="button">✕</button></div>
+    <input type="password" id="pwInput" inputmode="numeric" autocomplete="off">
+    <div id="pwMsg"></div>
+    <button class="btn" id="pwOk" type="button" style="width:100%;margin-top:12px;padding:12px;">확인</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ko = (a, b) => a.localeCompare(b, 'ko');
+const QUOTES = [['"','"'], ['“','”'], ["'","'"], ['‘','’']];
+const OIL_PARENT = '식물성유지류';
+const OIL_SUB = ['콩기름','옥수수기름','채종유','미강유','참기름','추출참깨유','들기름','추출들깨유','홍화유','해바라기유','목화씨기름','땅콩기름','올리브유','팜유','야자유','고추씨기름','기타식물성유지'];
+
+/* data 폴더의 CSV 3개 (파일명 고정) */
+const FILES = { def:'definition.csv', common:'common.csv', indiv:'individual.csv' };
+let DEF = [], COMMON = [], INDIV = [], TYPES = [], TYPEINFO = new Map(), loadNote = '', UNLOCKED = false;
+
+/* ---------- CSV 읽기 ---------- */
+function decodeText(buf){
+  try { return new TextDecoder('utf-8', { fatal:true }).decode(buf); }
+  catch(e){ return new TextDecoder('euc-kr').decode(buf); }
+}
+function parseCSV(text){
+  const first = text.split(/\r?\n/)[0] || '';
+  const cnt = ch => first.split(ch).length - 1;
+  const DELIM = cnt('\t') > cnt(',') && cnt('\t') >= cnt(';') ? '\t' : (cnt(';') > cnt(',') ? ';' : ',');
+  const rows = []; let row = [], f = '', q = false;
+  for(let i = 0; i < text.length; i++){
+    const c = text[i];
+    if(q){ if(c === '"'){ if(text[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if(c === '"') q = true;
+    else if(c === DELIM){ row.push(f); f = ''; }
+    else if(c === '\n' || c === '\r'){ if(c === '\r' && text[i+1] === '\n') i++; row.push(f); f = ''; rows.push(row); row = []; }
+    else f += c;
+  }
+  if(f !== '' || row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+async function loadCsv(name){
+  const r = await fetch('data/' + name, { cache:'no-cache' });
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  const text = decodeText(await r.arrayBuffer()).replace(/^﻿/, '');
+  return parseCSV(text).filter(r => r.some(c => c.trim() !== '')).slice(1)      // 첫 행(제목 행) 제외
+    .map(r => { const x = r.map(c => c.trim()); while(x.length < 9) x.push(''); return x; });
+}
+async function loadAll(){
+  const bad = [];
+  const get = async (k) => { try { return await loadCsv(FILES[k]); } catch(e){ bad.push(FILES[k] + ' (' + (e.message || e) + ')'); return []; } };
+  DEF = await get('def'); COMMON = await get('common'); INDIV = await get('indiv');
+  loadNote = bad.length ? 'data 폴더에서 읽지 못한 파일: ' + bad.join(', ') : '';
+  const set = new Set();
+  DEF.forEach(r => r[0] && set.add(r[0])); COMMON.forEach(r => r[3] && set.add(r[3])); INDIV.forEach(r => r[2] && set.add(r[2]));
+  TYPES = [...set];
+  TYPEINFO = new Map(TYPES.map(t => { const norm = normForMatch(t); return [t, { norm, vars:compoundVariants(norm) }]; }));
+}
+
+/* ---------- 검색어 정규화 (. 과 · 동일, 인삼·홍삼음료 변형) ---------- */
+const normDots = v => String(v).replace(/[.·ㆍ・‧∙•･⋅]/g, '·');
+const normForMatch = v => normDots(String(v).trim()).replace(/\s+/g, ' ');
+function compoundVariants(norm){
+  if(norm.indexOf('·') === -1) return [];
+  const parts = norm.split('·').map(p => p.trim()).filter(Boolean);
+  if(parts.length < 2) return [];
+  const last = parts[parts.length - 1], vars = [last];
+  for(let i = 0; i < parts.length - 1; i++)
+    for(let len = 2; len < last.length; len++) vars.push(parts[i] + last.slice(last.length - len));
+  return vars;
+}
+function matchTypes(query, exact, allowCompound){
+  const q = normForMatch(query).replace(/^·+|·+$/g, '');
+  const hit = new Set(); if(!q) return hit;
+  const eq = s => exact ? s === q : s.includes(q);
+  TYPEINFO.forEach((info, type) => { if(eq(info.norm) || (allowCompound && info.vars.some(eq))) hit.add(type); });
+  return hit;
+}
+
+/* ---------- 오타 후보 (한글 자모 편집거리) ---------- */
+const CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+const JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+function toJamo(s){ let o = ''; for(const ch of s){ const c = ch.charCodeAt(0);
+  if(c >= 0xAC00 && c <= 0xD7A3){ const i = c - 0xAC00; o += CHO[Math.floor(i/588)] + JUNG[Math.floor((i%588)/28)] + JONG[i%28]; } else o += ch; } return o; }
+const typoKey = s => toJamo(normDots(s).replace(/[\s·]/g, '').toLowerCase());
+function minSubDist(p, t){ const m = p.length, n = t.length; if(!m) return 0; let prev = new Array(n+1).fill(0);
+  for(let i = 1; i <= m; i++){ const cur = [i]; for(let j = 1; j <= n; j++) cur.push(Math.min(prev[j]+1, cur[j-1]+1, prev[j-1] + (p[i-1] === t[j-1] ? 0 : 1))); prev = cur; }
+  return Math.min(...prev); }
+function similarTypes(query, limit){ const qk = typoKey(query); if(!qk) return [];
+  return TYPES.map(t => { const ck = typoKey(t); return { type:t, ratio:minSubDist(qk, ck)/qk.length, d:Math.abs(ck.length - qk.length) }; })
+    .filter(s => s.ratio <= 0.5).sort((a,b) => (a.ratio - b.ratio) || (a.d - b.d)).slice(0, limit); }
+
+/* ---------- 검색 ---------- */
+const ymd = v => { const d = String(v).replace(/\D/g, ''); return d.length === 8 ? parseInt(d, 10) : -1; };
+const toTime = v => { let t = Date.parse(v); if(isNaN(t)) t = Date.parse(String(v).replace(/\./g, '-').replace(/-\s*$/, '')); return isNaN(t) ? -Infinity : t; };
+
+function build(hit){
+  const common = COMMON.filter(r => hit.has(r[3])).map(r => ({ type:r[3], item:r[1], std:r[7], unit:r[6], proviso:r[4], sc:r[0] }));
+  // 개별기준: 화면에 보이는 7개 값이 같은 행은 유효개시일(I열)이 가장 최신인 1개만
+  const best = new Map();
+  INDIV.filter(r => hit.has(r[2])).forEach(r => {
+    const o = { type:r[2], item:r[1], detail:r[7], std:r[6], unit:r[5], proviso:r[3], sc:r[0], d:ymd(r[8]) };
+    const k = [o.type, o.item, o.detail, o.std, o.unit, o.proviso, o.sc].join('␟');
+    if(!best.has(k) || o.d > best.get(k).d) best.set(k, o);
+  });
+  const indiv = [...best.values()];
+  const typeSet = new Set();
+  DEF.forEach(r => { if(hit.has(r[0])) typeSet.add(r[0]); });
+  common.forEach(x => typeSet.add(x.type)); indiv.forEach(x => typeSet.add(x.type));
+  let matched = [...typeSet];
+  if(matched.some(t => OIL_SUB.includes(t))){                 // 식용유 계열이면 식물성유지류 공통기준도 병합
+    const parent = COMMON.filter(r => r[3] === OIL_PARENT).map(r => ({ type:r[3], item:r[1], std:r[7], unit:r[6], proviso:r[4], sc:r[0] }));
+    parent.forEach(pr => { if(!common.some(c => c.type === pr.type && c.item === pr.item && c.std === pr.std)) common.push(pr); });
+    if(parent.length){ typeSet.add(OIL_PARENT); matched = [...typeSet]; }
+  }
+  matched.sort(ko);
+  const byType = (a, b) => ko(a.type, b.type); common.sort(byType); indiv.sort(byType);
+  const latest = new Map();                                    // 정의: 식품유형별 최신 날짜 1건
+  DEF.forEach(r => { if(!r[0]) return; const t = toTime(r[2]); const c = latest.get(r[0]); if(!c || t > c.t) latest.set(r[0], { x:r[1], t }); });
+  const defs = matched.map(t => ({ type:t, text:latest.has(t) ? latest.get(t).x : '' }));
+  return { matched, defs, common, indiv };
+}
+
+function say(html, err){ $('out').innerHTML = '<div class="msg' + (err ? ' err' : '') + '">' + html + '</div>'; }
+function table(title, heads, rows, keys){
+  const body = rows.map(r => {
+    const y = String(r.sc || '').trim().toUpperCase() === 'Y';
+    return '<tr' + (y ? ' class="sc"' : '') + '>' + keys.map(k => '<td>' + esc(r[k] || '') + '</td>').join('') +
+      '<td>' + (y ? '<span class="by">Y</span>' : '<span class="bn">' + esc(r.sc || '-') + '</span>') + '</td></tr>';
+  }).join('');
+  return '<h2>' + title + ' <span>' + rows.length + '</span></h2><div class="tw"><table><thead><tr>' +
+    heads.concat('자가품질검사').map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + body + '</tbody></table></div>';
+}
+
+function run(){
+  if(!UNLOCKED) return;
+  if(!TYPES.length){ say(esc(loadNote) || 'data 폴더의 CSV 데이터가 없습니다.', true); return; }
+  const raw = $('q').value.trim();
+  if(!raw){ say('식품유형을 입력해주세요.', true); return; }
+  let exact = $('exact').checked, query = raw;
+  for(const [o, c] of QUOTES){ if(raw.length >= 2 && raw[0] === o && raw[raw.length-1] === c){ query = raw.slice(1,-1).trim(); exact = true; break; } }
+  if(!query){ say('식품유형을 입력해주세요.', true); return; }
+
+  let hit = matchTypes(query, exact, !exact);
+  if(exact && hit.size === 0) hit = matchTypes(query, true, true);
+  let correction = null, used = query;
+  if(hit.size === 0){
+    const sug = similarTypes(query, 5);
+    if(sug.length && sug[0].ratio <= 0.25){ used = sug[0].type; correction = { from:query, to:used }; hit = matchTypes(used, exact, true); }
+    else {
+      let h = '인식된 식품유형이 없습니다. "' + esc(query) + '"';
+      if(sug.length) h += '<br>혹시 이것을 찾으셨나요?<div class="sug">' + sug.map(s => '<button type="button" data-t="' + esc(s.type) + '">' + esc(s.type) + '</button>').join('') + '</div>';
+      say(h, true);
+      document.querySelectorAll('.sug button').forEach(b => b.onclick = () => { $('q').value = b.dataset.t; run(); });
+      return;
+    }
+  }
+  const res = build(hit);
+  const note = correction ? '<div class="note">"' + esc(correction.from) + '"은(는) 오타로 판단되어 "' + esc(correction.to) + '"(으)로 검색했습니다.</div>' : '';
+  let html = '<div class="banner" id="banner">' + note + '<div class="sum">"' + esc(used) + '" ' + (exact ? '정확일치' : '포함') + ' 식품유형 ' + res.matched.length + '건: ' + esc(res.matched.join(', ')) + '</div>' +
+    '<div class="def">' + res.defs.map(d => '<div class="dt">' + esc(d.type) + '</div><div class="dx">' + esc(d.text) + '</div>').join('') + '</div></div>';
+  if(res.common.length) html += table('공통기준', ['식품유형','시험항목명','기준규격요약','단위명','단서조항명'], res.common, ['type','item','std','unit','proviso']);
+  if(res.indiv.length) html += table('개별기준', ['식품유형','시험항목명','세부항목명','기준규격요약','단위명','단서조항명'], res.indiv, ['type','item','detail','std','unit','proviso']);
+  if(!res.common.length && !res.indiv.length) html += '<div class="msg">해당 식품유형에 대한 공통기준·개별기준 데이터를 찾을 수 없습니다.</div>';
+  if(loadNote) html += '<div class="msg err">' + esc(loadNote) + '</div>';
+  $('out').innerHTML = html;
+  $('banner').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+/* ---------- 비밀번호 잠금 ---------- */
+const PASS = '811';
+function openPw(){ $('pwInput').value = ''; $('pwMsg').textContent = ''; $('pwBackdrop').classList.add('show'); setTimeout(() => $('pwInput').focus(), 50); }
+function checkPw(){
+  if($('pwInput').value === PASS){ UNLOCKED = true; document.body.classList.remove('locked'); $('pwBackdrop').classList.remove('show'); }
+  else { $('pwMsg').textContent = '비밀번호가 올바르지 않습니다.'; $('pwInput').value = ''; }
+}
+$('pwOk').onclick = checkPw;
+$('pwClose').onclick = () => $('pwBackdrop').classList.remove('show');
+$('pwInput').addEventListener('keydown', e => { if(e.key === 'Enter') checkPw(); });
+let lastTap = 0;
+$('secret').addEventListener('click', () => { const n = Date.now(); if(n - lastTap < 450 && !UNLOCKED){ lastTap = 0; openPw(); } else lastTap = n; });
+$('secret').addEventListener('dblclick', e => { e.preventDefault(); if(!UNLOCKED) openPw(); });
+
+$('go').onclick = () => { if(UNLOCKED) run(); };
+$('q').addEventListener('keydown', e => { if(e.key === 'Enter' && UNLOCKED){ $('q').blur(); run(); } });
+$('q').addEventListener('focus', () => { $('q').value = ''; });
+
+loadAll();
+</script>
+</body>
+</html>
